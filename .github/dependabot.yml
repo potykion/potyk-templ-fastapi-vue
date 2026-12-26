@@ -1,0 +1,32 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      pip-minor-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types:
+          - minor
+          - patch
+    # PrimeVue 5+ / themes 3+ — платная лицензия; остаёмся на 4.x + themes 1.x
+    ignore:
+      - dependency-name: "primevue"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@primeuix/themes"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 несовместим с vue-tsc/Volar (нужен `typescript/lib/tsc`)
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]

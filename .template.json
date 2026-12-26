@@ -1,0 +1,19 @@
+{
+  "is_template": true,
+  "initialized": false,
+  "template_id": "potyk-templ-fastapi-vue",
+  "source_stack": "C:/Users/GANSOR/PycharmProjects/62tattoo-web",
+  "placeholders": {
+    "repo": "potyk-templ-fastapi-vue",
+    "brand": "potyk-templ",
+    "title": "Potyk Template",
+    "api_title": "Template API",
+    "python_package": "template_api",
+    "python_project": "template-api",
+    "env_prefix": "TEMPLATE_",
+    "db_file": "template.db",
+    "token_key": "template_auth_token",
+    "init_script": "template-init-db",
+    "cli_script": "template-api"
+  }
+}

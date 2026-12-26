@@ -1,0 +1,46 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: backend-ruff-check
+      root: backend
+      glob: "*.{py,pyi}"
+      run: uv run ruff check {staged_files}
+
+    - name: backend-ruff-format
+      root: backend
+      glob: "*.{py,pyi}"
+      run: uv run ruff format --check {staged_files}
+
+    - name: frontend-biome
+      root: frontend
+      glob: "*.{ts,tsx,vue,js,json}"
+      exclude:
+        - src/api/**
+      run: npx biome check {staged_files}
+
+pre-push:
+  parallel: false
+  jobs:
+    - name: backend-ruff-check
+      root: backend
+      run: uv run ruff check .
+
+    - name: backend-ruff-format
+      root: backend
+      run: uv run ruff format --check .
+
+    - name: backend-mypy
+      root: backend
+      run: uv run mypy src
+
+    - name: backend-pytest
+      root: backend
+      run: uv run pytest -q
+
+    - name: backend-pip-audit
+      root: backend
+      run: uv run pip-audit
+
+    - name: frontend-qa
+      root: frontend
+      run: npm run qa

@@ -1,0 +1,24 @@
+---
+description: PowerShell + SSH — не ломать кавычки вложенными escape
+alwaysApply: true
+---
+
+# PowerShell remote quoting (SSH / scp)
+
+Shell — **PowerShell**. Вложенные кавычки `ssh "… \" …"` / bash-heredoc внутри двойных кавычек **ломаются** (PS съедает `\"`, remote получает битый `-c`).
+
+## Нельзя
+
+- Многострочный bash / `python -c` / `sed` с `\"` внутри `ssh … "…"`
+- Bash-heredoc (`<<EOF`) как аргумент одной PowerShell-строки с экранированием
+- Сложную правку `.env`/JSON одной `ssh`-строкой с кавычками внутри
+
+## Можно
+
+1. **Простой remote без вложенных `"`** — одинарные снаружи в PS, если команда без `'`:
+   `ssh -l user host 'head -10 ~/app/ops/Caddyfile'`
+2. **Сложная правка** — локальный `.sh`/`.py` → `scp` → `ssh 'bash ~/…/script.sh'` → удалить скрипт. Перед `bash`: `sed -i 's/\r$//' script.sh` (LF).
+3. **Один файл целиком** — `scp` готового файла или `ssh … "cat > path << 'EOF' … EOF"` только если heredoc в **одинарных** кавычках delimiter (`'EOF'`) и PS не переваривает тело через `"…"`.
+4. При сомнении — **два-три простых ssh**, не одна «умная» строка.
+
+Ошибка вида `PowerShell does not treat \" as an escaped quote` / remote `SyntaxError` после `ssh` = сразу перейти к scp+script, не чинить escape-ад.

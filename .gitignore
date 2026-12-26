@@ -1,0 +1,37 @@
+# Python
+backend/.venv/
+backend/**/__pycache__/
+backend/**/*.py[cod]
+backend/.mypy_cache/
+backend/.pytest_cache/
+backend/pytest-of-*/
+backend/.ruff_cache/
+backend/*.egg-info/
+backend/dist/
+backend/build/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Env / local
+.env
+.env.*
+!.env.example
+*.log
+
+# SQLite (по умолчанию в backend/data)
+backend/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

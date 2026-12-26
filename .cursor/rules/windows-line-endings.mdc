@@ -1,0 +1,14 @@
+---
+description: Windows-разработка и LF line endings (Biome/lefthook)
+alwaysApply: true
+---
+
+# Windows + LF
+
+Платформа разработки — **Windows** (PowerShell). В репозитории текст хранится с **LF**.
+
+- Не коммить и не оставляй в рабочей копии CRLF для исходников: Biome и pre-push QA падают.
+- Источник правды: корневой `.gitattributes` (`* text=auto eol=lf`) и `frontend/biome.json` (`formatter.lineEnding: "lf"`).
+- После `git checkout` / `stash pop` / ручной записи файла, если Biome ругается на format с `␍`, нормализуй файл(ы) в LF **без** смены `core.autocrlf` в git config.
+- В PowerShell не используй `&&` — старые версии его не понимают; разделяй команды через `;` или отдельные вызовы.
+- Pre-push гоняет QA по **рабочему дереву**. Перед push держи дерево согласованным с коммитом (stash WIP или коммить всё нужное), иначе typecheck/lint могут упасть из‑за чужого грязного diff.
