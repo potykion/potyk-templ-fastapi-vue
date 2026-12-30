@@ -1,17 +1,24 @@
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Any
+from typing import Annotated
 
 import bcrypt
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt.exceptions import InvalidTokenError
+from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from template_api.config import settings
 from template_api.db import get_db
-from template_api.schemas import AuthUser, LoginRequest, LoginResponse
+from template_api.schemas import (
+    AccessTokenClaims,
+    AuthUser,
+    LoginRequest,
+    LoginResponse,
+    TokenPayload,
+)
 from template_api.user_model import User
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -32,29 +39,22 @@ def verify_password(password: str, password_hash: str) -> bool:
 
 def create_access_token(*, user_id: int, login: str) -> str:
     expire = datetime.now(UTC) + timedelta(minutes=settings.jwt_expire_minutes)
-    payload: dict[str, Any] = {
-        "sub": str(user_id),
-        "login": login,
-        "exp": expire,
-    }
-    encoded = jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
+    claims = AccessTokenClaims(sub=str(user_id), login=login, exp=expire)
+    encoded = jwt.encode(
+        claims.model_dump(),
+        settings.jwt_secret,
+        algorithm=settings.jwt_algorithm,
+    )
     return encoded if isinstance(encoded, str) else encoded.decode("ascii")
 
 
-def user_to_auth(user: User) -> AuthUser:
-    return AuthUser(
-        id=user.id,
-        login=user.login,
-        is_admin=bool(user.is_admin),
-    )
-
-
-def decode_token_payload(token: str) -> dict[str, Any]:
-    return jwt.decode(
+def decode_token_payload(token: str) -> TokenPayload:
+    raw = jwt.decode(
         token,
         settings.jwt_secret,
         algorithms=[settings.jwt_algorithm],
     )
+    return TokenPayload.model_validate(raw)
 
 
 def _unauthorized(detail: str = "Требуется авторизация") -> HTTPException:
@@ -87,14 +87,10 @@ def get_current_user(
     token = credentials.credentials
     try:
         payload = decode_token_payload(token)
-    except InvalidTokenError as exc:
+    except (InvalidTokenError, ValidationError) as exc:
         raise _unauthorized("Недействительный токен") from exc
 
-    sub = payload.get("sub")
-    if not isinstance(sub, str) or not sub.isdigit():
-        raise _unauthorized("Недействительный токен")
-
-    user = db.get(User, int(sub))
+    user = db.get(User, int(payload.sub))
     if user is None or not user.is_active:
         raise _unauthorized("Пользователь не найден")
     return user
@@ -135,8 +131,7 @@ def bootstrap_admin_user() -> None:
 
 @auth_router.post("/login", response_model=LoginResponse, operation_id="login")
 def login(payload: LoginRequest, db: Annotated[Session, Depends(get_db)]) -> LoginResponse:
-    login_value = payload.login.strip()
-    user = db.scalar(select(User).where(User.login == login_value))
+    user = db.scalar(select(User).where(User.login == payload.login))
     if (
         user is None
         or not user.is_active
@@ -150,14 +145,13 @@ def login(payload: LoginRequest, db: Annotated[Session, Depends(get_db)]) -> Log
     token = create_access_token(user_id=user.id, login=user.login)
     return LoginResponse(
         access_token=token,
-        token_type="bearer",  # noqa: S106
-        user=user_to_auth(user),
+        user=AuthUser.model_validate(user),
     )
 
 
 @auth_router.get("/me", response_model=AuthUser, operation_id="auth_me")
 def auth_me(user: CurrentUser) -> AuthUser:
-    return user_to_auth(user)
+    return AuthUser.model_validate(user)
 
 
 @auth_router.post("/logout", status_code=204, operation_id="logout")

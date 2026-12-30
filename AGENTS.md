@@ -50,6 +50,7 @@ powershell -File scripts/setup.ps1
 - Python **3.14**
 - **uv** — пакетный менеджер и runner
 - **FastAPI** + Uvicorn
+- **Pydantic** — схемы API (`backend/src/template_api/schemas.py`) и валидация запросов/ответов; конфиг через `pydantic-settings`. DTO, JWT claims и ответы из ORM (`from_attributes` + `model_validate`) тоже Pydantic-модели, без `dataclass`
 - **SQLAlchemy 2** + **SQLite** + **Alembic**
   - По умолчанию: `{TEMPLATE_DATA_DIR}/template.db` (дефолт `TEMPLATE_DATA_DIR` — `backend/data`)
   - Переопределение: `TEMPLATE_DATABASE_PATH` или полный `TEMPLATE_DATABASE_URL`
@@ -136,7 +137,7 @@ npm run openapi:sync
 ## Как добавлять фичу
 
 1. ORM-модель + Alembic revision.
-2. Pydantic schemas + service-модуль + роуты в `main.py` с явным `operation_id`.
+2. Pydantic schemas (`from_attributes` для ORM, validators для входа) + service-модуль + роуты в `main.py` с явным `operation_id`.
 3. `npm run openapi:sync`.
 4. Pinia store + Vue page + пункт в `App.vue` / router.
 5. Pytest на API и Vitest на store.
@@ -152,6 +153,7 @@ backend/src/template_api/   # FastAPI app
   init_db.py                # CLI template-init-db
   user_model.py             # ORM User
   item_model.py             # пример ORM Item
+  schemas.py                # Pydantic-схемы API
   auth.py                   # JWT, login/me/logout, bootstrap
   items.py                  # пример CRUD
 backend/alembic/

@@ -7,23 +7,12 @@ import {
   listItems,
   updateItem as updateItemApi,
 } from "@/api";
+import { detailFromError } from "@/errorDetail";
 
 export type ItemPayload = {
   title: string;
   notes: string;
 };
-
-function detailFromError(requestError: unknown, fallback: string): string {
-  if (
-    requestError &&
-    typeof requestError === "object" &&
-    "detail" in requestError &&
-    typeof requestError.detail === "string"
-  ) {
-    return requestError.detail;
-  }
-  return fallback;
-}
 
 export const useItemsStore = defineStore("items", () => {
   const items = ref<Item[]>([]);

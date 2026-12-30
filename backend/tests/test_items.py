@@ -43,4 +43,4 @@ def test_items_crud() -> None:
 def test_create_item_rejects_blank_title() -> None:
     client = TestClient(app)
     response = client.post("/api/items", json={"title": "   "})
-    assert response.status_code == 400
+    assert response.status_code == 422

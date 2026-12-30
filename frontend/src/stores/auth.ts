@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import type { AuthUser } from "@/api";
 import { authMe, login as loginApi, logout as logoutApi } from "@/api";
+import { detailFromError } from "@/errorDetail";
 
 const TOKEN_KEY = "template_auth_token";
 
@@ -11,18 +12,6 @@ function readStoredToken(): string | null {
   } catch {
     return null;
   }
-}
-
-function detailFromError(requestError: unknown, fallback: string): string {
-  if (
-    requestError &&
-    typeof requestError === "object" &&
-    "detail" in requestError &&
-    typeof requestError.detail === "string"
-  ) {
-    return requestError.detail;
-  }
-  return fallback;
 }
 
 export const useAuthStore = defineStore("auth", () => {

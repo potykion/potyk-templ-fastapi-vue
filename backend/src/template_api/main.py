@@ -10,16 +10,14 @@ from template_api.auth import CurrentUser, auth_router, bootstrap_admin_user, ge
 from template_api.config import settings
 from template_api.db import get_db, run_migrations
 from template_api.items import (
-    ItemCreateData,
     ItemError,
-    ItemUpdateData,
     create_item,
     delete_item,
     get_item,
     list_items,
     update_item,
 )
-from template_api.schemas import Item, ItemCreate, ItemsResponse, ItemUpdate
+from template_api.schemas import HealthResponse, Item, ItemCreate, ItemsResponse, ItemUpdate
 
 
 @asynccontextmanager
@@ -45,9 +43,9 @@ app.include_router(auth_router)
 api = APIRouter(dependencies=[Depends(get_current_user)])
 
 
-@app.get("/api/health", operation_id="health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+@app.get("/api/health", response_model=HealthResponse, operation_id="health")
+def health() -> HealthResponse:
+    return HealthResponse(status="ok")
 
 
 @api.get("/api/items", response_model=ItemsResponse, operation_id="list_items")
@@ -66,11 +64,7 @@ def post_item(
     user: CurrentUser,
 ) -> Item:
     try:
-        return create_item(
-            session=db,
-            user_id=user.id,
-            data=ItemCreateData(title=payload.title, notes=payload.notes),
-        )
+        return create_item(session=db, user_id=user.id, data=payload)
     except ItemError as exc:
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
@@ -99,11 +93,7 @@ def patch_item(
             session=db,
             item_id=item_id,
             user_id=user.id,
-            data=ItemUpdateData(
-                title=payload.title,
-                notes=payload.notes,
-                update_notes="notes" in payload.model_fields_set,
-            ),
+            data=payload,
         )
     except ItemError as exc:
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc

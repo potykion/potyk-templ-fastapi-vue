@@ -49,7 +49,7 @@ npm run dev
 
 | Часть | Технологии |
 |-------|------------|
-| Backend | Python 3.14, uv, FastAPI, Uvicorn, SQLAlchemy 2, SQLite, Alembic, JWT |
+| Backend | Python 3.14, uv, FastAPI, Uvicorn, Pydantic, SQLAlchemy 2, SQLite, Alembic, JWT |
 | Frontend | Vite, TypeScript, Vue 3, PrimeVue 4, Pinia, openapi-ts |
 | QA | ruff, mypy, pytest, pip-audit, Biome, vue-tsc, Vitest, lefthook, GitHub Actions |
 

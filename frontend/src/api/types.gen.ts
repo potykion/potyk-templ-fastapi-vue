@@ -35,6 +35,16 @@ export type HttpValidationError = {
 };
 
 /**
+ * HealthResponse
+ */
+export type HealthResponse = {
+    /**
+     * Status
+     */
+    status: 'ok';
+};
+
+/**
  * Item
  */
 export type Item = {
@@ -127,7 +137,7 @@ export type LoginResponse = {
     /**
      * Token Type
      */
-    token_type?: string;
+    token_type?: 'bearer';
     user: AuthUser;
 };
 
@@ -225,16 +235,12 @@ export type HealthData = {
 
 export type HealthResponses = {
     /**
-     * Response Health
-     *
      * Successful Response
      */
-    200: {
-        [key: string]: string;
-    };
+    200: HealthResponse;
 };
 
-export type HealthResponse = HealthResponses[keyof HealthResponses];
+export type HealthResponse2 = HealthResponses[keyof HealthResponses];
 
 export type ListItemsData = {
     body?: never;

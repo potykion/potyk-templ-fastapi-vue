@@ -12,6 +12,7 @@ dependencies = [
     "bcrypt>=5.0.0",
     "fastapi>=0.162.2",
     "httpx2>=2.16.2",
+    "pydantic>=2.14.4",
     "pydantic-settings>=2.16.2",
     "pyjwt[crypto]>=2.15.1",
     "python-multipart>=0.0.33",
@@ -57,6 +58,12 @@ python_version = "3.14"
 strict = true
 packages = ["template_api"]
 mypy_path = "src"
+plugins = ["pydantic.mypy"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
